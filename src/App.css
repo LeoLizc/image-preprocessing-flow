@@ -1,0 +1,111 @@
+.app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+
+.flow-container {
+  flex: 1;
+  transition: margin-right 0.3s ease-in-out;
+  position: relative;
+}
+
+.flow-container.sidebar-open {
+  margin-right: 350px;
+}
+
+.reactflow-wrapper {
+  width: 100%;
+  height: 100%;
+}
+
+/* React Flow specific styles */
+.react-flow__controls {
+  bottom: 20px;
+  left: 20px;
+}
+
+.react-flow__minimap {
+  bottom: 20px;
+  right: 20px;
+}
+
+.react-flow__background {
+  background-color: #fafbfc;
+}
+
+.react-flow__node {
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  font-size: 12px;
+  color: #374151;
+  min-width: 120px;
+  text-align: center;
+}
+
+.react-flow__node:hover {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.react-flow__node.selected {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.react-flow__edge-path {
+  stroke: #6b7280;
+  stroke-width: 1.5;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: #3b82f6;
+  stroke-width: 2;
+}
+
+.react-flow__handle {
+  background: #3b82f6;
+  border: 2px solid white;
+  width: 8px;
+  height: 8px;
+}
+
+.react-flow__handle:hover {
+  background: #2563eb;
+}
+
+/* Drag and drop highlight */
+.react-flow__pane.dragging {
+  cursor: grabbing;
+}
+
+/* Custom node styles for different types */
+.react-flow__node[data-type="filter"] {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.react-flow__node[data-type="adjustment"] {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+}
+
+.react-flow__node[data-type="transform"] {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  color: white;
+}
+
+.react-flow__node[data-type="output"] {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  color: white;
+}
