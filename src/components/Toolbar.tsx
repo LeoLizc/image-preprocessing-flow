@@ -42,7 +42,14 @@ const Toolbar: React.FC<ToolbarProps> = ({ onToggleSidebar }) => {
   const handleNodeDragStart = (event: React.DragEvent, nodeType: string) => {
     event.dataTransfer.setData('application/reactflow', nodeType);
     event.dataTransfer.effectAllowed = 'move';
-    setShowNodeMenu(false);
+    // No cerrar el menú aquí - se cerrará cuando el arrastre termine
+  };
+
+  const handleNodeDragEnd = () => {
+    // Cerrar el menú después de que termine el arrastre
+    setTimeout(() => {
+      setShowNodeMenu(false);
+    }, 100);
   };
 
   return (
@@ -71,6 +78,7 @@ const Toolbar: React.FC<ToolbarProps> = ({ onToggleSidebar }) => {
                     className="node-item"
                     draggable
                     onDragStart={(e) => handleNodeDragStart(e, node.id)}
+                    onDragEnd={handleNodeDragEnd}
                   >
                     <span className="node-label">{node.label}</span>
                     <span className="node-category">{node.category}</span>
