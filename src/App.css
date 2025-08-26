@@ -18,9 +18,7 @@
   position: relative;
 }
 
-.flow-container.sidebar-open {
-  margin-right: 350px;
-}
+/* Sidebar margin is now set dynamically via inline styles */
 
 .reactflow-wrapper {
   width: 100%;

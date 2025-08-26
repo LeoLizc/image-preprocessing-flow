@@ -40,6 +40,7 @@ function FlowComponent() {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarWidth, setSidebarWidth] = useState(350);
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null);
 
@@ -99,7 +100,10 @@ function FlowComponent() {
     <div className="app">
       <Toolbar onToggleSidebar={toggleSidebar} />
       <div className="main-content">
-        <div className={`flow-container ${sidebarOpen ? 'sidebar-open' : ''}`}>
+        <div 
+          className={`flow-container ${sidebarOpen ? 'sidebar-open' : ''}`}
+          style={{ marginRight: sidebarOpen ? `${sidebarWidth}px` : '0' }}
+        >
           <div className="reactflow-wrapper" ref={reactFlowWrapper}>
             <ReactFlow
               nodes={nodes}
@@ -118,7 +122,12 @@ function FlowComponent() {
             </ReactFlow>
           </div>
         </div>
-        <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+        <Sidebar 
+          isOpen={sidebarOpen} 
+          onClose={() => setSidebarOpen(false)}
+          width={sidebarWidth}
+          onWidthChange={setSidebarWidth}
+        />
       </div>
     </div>
   );

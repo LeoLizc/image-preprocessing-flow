@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import './Sidebar.css';
 
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  width: number;
+  onWidthChange: (width: number) => void;
 }
 
 const sampleImages = [
@@ -33,9 +35,65 @@ const sampleImages = [
   }
 ];
 
-const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
+const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, width, onWidthChange }) => {
+  const [isResizing, setIsResizing] = useState(false);
+  const sidebarRef = useRef<HTMLDivElement>(null);
+
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsResizing(true);
+  }, []);
+
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    if (!isResizing) return;
+
+    const newWidth = window.innerWidth - e.clientX;
+    const minWidth = 250;
+    const maxWidth = window.innerWidth * 0.6; // Max 60% of screen width
+
+    if (newWidth >= minWidth && newWidth <= maxWidth) {
+      onWidthChange(newWidth);
+    }
+  }, [isResizing, onWidthChange]);
+
+  const handleMouseUp = useCallback(() => {
+    setIsResizing(false);
+  }, []);
+
+  useEffect(() => {
+    if (isResizing) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = 'ew-resize';
+      document.body.style.userSelect = 'none';
+    } else {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = 'auto';
+      document.body.style.userSelect = 'auto';
+    }
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = 'auto';
+      document.body.style.userSelect = 'auto';
+    };
+  }, [isResizing, handleMouseMove, handleMouseUp]);
+
   return (
-    <div className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
+    <div 
+      ref={sidebarRef}
+      className={`sidebar ${isOpen ? 'open' : 'closed'}`}
+      style={{ width: `${width}px` }}
+    >
+      {/* Resize handle */}
+      <div 
+        className="resize-handle"
+        onMouseDown={handleMouseDown}
+        title="Drag to resize sidebar"
+      />
+      
       <div className="sidebar-header">
         <h3>Image Preview</h3>
         <button className="close-button" onClick={onClose}>

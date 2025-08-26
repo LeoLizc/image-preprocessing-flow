@@ -3,7 +3,8 @@
   right: 0;
   top: 60px;
   height: calc(100vh - 60px);
-  width: 350px;
+  min-width: 250px;
+  max-width: 60vw;
   background: #ffffff;
   border-left: 1px solid #e5e7eb;
   transform: translateX(100%);
@@ -16,6 +17,52 @@
 
 .sidebar.open {
   transform: translateX(0);
+}
+
+/* Resize handle */
+.resize-handle {
+  position: absolute;
+  left: -4px;
+  top: 0;
+  width: 8px;
+  height: 100%;
+  cursor: ew-resize;
+  background: transparent;
+  z-index: 1001;
+  border-left: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.resize-handle:hover {
+  border-left-color: #3b82f6;
+}
+
+.resize-handle:active {
+  border-left-color: #1d4ed8;
+}
+
+/* Visual indicator for resize handle */
+.resize-handle::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 3px;
+  height: 30px;
+  background: #d1d5db;
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.resize-handle:hover::before {
+  opacity: 1;
+  background: #3b82f6;
+}
+
+.sidebar:hover .resize-handle::before {
+  opacity: 0.5;
 }
 
 .sidebar-header {
