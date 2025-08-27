@@ -26,10 +26,10 @@ export interface NodeStore {
 export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
   nodes: [
     {
-      id: 'output',
-      type: 'default',
+      id: 'input',
+      type: 'InputImage',
       position: { x: 0, y: 0 },
-      data: { label: 'Default' },
+      data: {},
     },
   ],
   edges: [],
