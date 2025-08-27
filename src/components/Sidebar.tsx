@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { useStore } from '../stores/mainStore';
 import './Sidebar.css';
 
 interface SidebarProps {
@@ -8,36 +9,13 @@ interface SidebarProps {
   onWidthChange: (width: number) => void;
 }
 
-const sampleImages = [
-  {
-    id: 1,
-    name: 'Original',
-    url: 'https://picsum.photos/300/200?random=1',
-    description: 'Original input image'
-  },
-  {
-    id: 2,
-    name: 'Blurred',
-    url: 'https://picsum.photos/300/200?random=2',
-    description: 'Image with blur filter applied'
-  },
-  {
-    id: 3,
-    name: 'Enhanced',
-    url: 'https://picsum.photos/300/200?random=3',
-    description: 'Brightness and contrast adjusted'
-  },
-  {
-    id: 4,
-    name: 'Final',
-    url: 'https://picsum.photos/300/200?random=4',
-    description: 'Final processed image'
-  }
-];
-
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, width, onWidthChange }) => {
   const [isResizing, setIsResizing] = useState(false);
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const { images, removeImage } = useStore((state) => ({
+    images: state.images,
+    removeImage: state.removeImage
+  }));
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -105,37 +83,46 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, width, onWidthChange
       </div>
       
       <div className="sidebar-content">
-        {sampleImages.map((image) => (
-          <div key={image.id} className="image-preview">
-            <div className="image-container">
-              <img 
-                src={image.url} 
-                alt={image.name}
-                className="preview-image"
-                loading="lazy"
-              />
-              <div className="image-overlay">
-                <button className="view-button">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                    <circle cx="12" cy="12" r="3"/>
-                  </svg>
-                </button>
-                <button className="download-button">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="7,10 12,15 17,10"/>
-                    <line x1="12" y1="15" x2="12" y2="3"/>
-                  </svg>
-                </button>
+        {images.length === 0 ? (
+          <div className="empty-state">
+            <p>No images loaded yet</p>
+            <p>Use an Input Node to select images</p>
+          </div>
+        ) : (
+          images.map((image) => (
+            <div key={image.id} className="image-preview">
+              <div className="image-container">
+                <img 
+                  src={image.url} 
+                  alt={image.name}
+                  className="preview-image"
+                  loading="lazy"
+                />
+                <div className="image-overlay">
+                  <button className="view-button" title="View image">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
+                  <button 
+                    className="remove-button" 
+                    onClick={() => removeImage(image.id)}
+                    title="Remove image"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <line x1="18" y1="6" x2="6" y2="18"/>
+                      <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div className="image-info">
+                <h4>{image.name}</h4>
               </div>
             </div>
-            <div className="image-info">
-              <h4>{image.name}</h4>
-              <p>{image.description}</p>
-            </div>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </div>
   );

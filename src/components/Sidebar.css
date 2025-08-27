@@ -102,6 +102,23 @@
   padding: 20px;
 }
 
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #6b7280;
+}
+
+.empty-state p:first-child {
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.empty-state p:last-child {
+  font-size: 14px;
+  margin: 0;
+}
+
 .image-preview {
   margin-bottom: 24px;
   border-radius: 8px;
@@ -152,7 +169,7 @@
 }
 
 .view-button,
-.download-button {
+.remove-button {
   background: rgba(255, 255, 255, 0.9);
   border: none;
   border-radius: 50%;
@@ -166,9 +183,14 @@
   color: #374151;
 }
 
-.view-button:hover,
-.download-button:hover {
+.view-button:hover {
   background: white;
+  transform: scale(1.1);
+}
+
+.remove-button:hover {
+  background: #fef2f2;
+  color: #dc2626;
   transform: scale(1.1);
 }
 

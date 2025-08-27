@@ -82,25 +82,21 @@ export function GaussianBlurNode({ data, id }: NodeProps<GaussianBlurNode>) {
 
 // Nodo personalizado para entrada
 export const InputNode: React.FC<CustomNodeProps> = () => {
-  const [selectedFiles, setSelectedFiles] = React.useState<File[]>([]);
+  const { images, addImages, removeImage } = useStore((store) => ({ 
+    images: store.images,
+    addImages: store.addImages,
+    removeImage: store.removeImage
+  }), shallow);
   
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
     
-    // Limitar a máximo 3 archivos
-    const newFiles = files.slice(0, 3);
-    
-    // Combinar con archivos existentes, pero mantener el límite de 3
-    const combinedFiles = [...selectedFiles, ...newFiles].slice(0, 3);
-    
-    setSelectedFiles(combinedFiles);
+    if (files.length > 0) {
+      addImages(files);
+    }
     
     // Limpiar el input para permitir seleccionar el mismo archivo nuevamente
     event.target.value = '';
-  };
-
-  const removeFile = (index: number) => {
-    setSelectedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
   return (
@@ -110,28 +106,28 @@ export const InputNode: React.FC<CustomNodeProps> = () => {
         <span>Input Images</span>
       </div>
 
-      {selectedFiles.length < 3 && (
+      {images.length < 3 && (
         <div className={styles.formGroup}>
-          <label className={styles.label}>Select Images (1-3)</label>
+          <label className={styles.label}>Select Images ({images.length}/3)</label>
           <input
             type="file"
             className={`${styles.fileInput} nodrag`}
             accept="image/*"
-          multiple
-          onChange={handleFileChange}
-          disabled={selectedFiles.length >= 3}
-        />
-      </div>)}
+            multiple
+            onChange={handleFileChange}
+          />
+        </div>
+      )}
 
-      {selectedFiles.length > 0 && (
+      {images.length > 0 && (
         <div className={styles.selectedFiles}>
-          <div className={styles.label}>Selected files ({selectedFiles.length}/3):</div>
-          {selectedFiles.map((file, index) => (
-            <div key={index} className={styles.fileItem}>
-              <span className={styles.fileName}>{file.name}</span>
+          <div className={styles.label}>Selected files ({images.length}/3):</div>
+          {images.map((image) => (
+            <div key={image.id} className={styles.fileItem}>
+              <span className={styles.fileName}>{image.name}</span>
               <button 
                 className={`${styles.removeButton} nodrag`}
-                onClick={() => removeFile(index)}
+                onClick={() => removeImage(image.id)}
                 type="button"
               >
                 ×

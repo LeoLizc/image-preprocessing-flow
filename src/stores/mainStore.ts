@@ -2,14 +2,25 @@ import { applyNodeChanges, applyEdgeChanges, type Node, type Edge, type OnNodesC
 import { NODE_TYPES } from '../const/nodeConsts';
 import { createWithEqualityFn } from 'zustand/traditional';
 
+export interface ImageFile {
+  id: string;
+  file: File;
+  name: string;
+  url: string;
+}
+
 export interface NodeStore {
   nodes: Node[],
   edges: Edge[],
+  images: ImageFile[],
   onNodesChange: OnNodesChange,
   createNode: (type: string, x: number, y: number) => void,
   updateNode: (id: string, data: object) => void,
   onEdgesChange: OnEdgesChange,
   addEdge: OnConnect,
+  addImages: (files: File[]) => void,
+  removeImage: (id: string) => void,
+  clearImages: () => void,
 }
 
 export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
@@ -22,6 +33,7 @@ export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
     },
   ],
   edges: [],
+  images: [],
 
   onNodesChange(changes) {
     set({
@@ -77,5 +89,45 @@ export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
     const edge = { id, ...data };
 
     set({ edges: [edge, ...get().edges] });
+  },
+
+  addImages(files) {
+    const currentImages = get().images;
+    const newImages = files.map(file => ({
+      id: crypto.randomUUID(),
+      file,
+      name: file.name,
+      url: URL.createObjectURL(file),
+    }));
+
+    // Combinar con imágenes existentes, pero mantener el límite de 3
+    const combinedImages = [...currentImages, ...newImages].slice(0, 3);
+    
+    set({ images: combinedImages });
+  },
+
+  removeImage(id) {
+    const images = get().images;
+    const imageToRemove = images.find(img => img.id === id);
+    
+    // Liberar la URL del objeto para evitar memory leaks
+    if (imageToRemove) {
+      URL.revokeObjectURL(imageToRemove.url);
+    }
+    
+    set({
+      images: images.filter(img => img.id !== id),
+    });
+  },
+
+  clearImages() {
+    const images = get().images;
+    
+    // Liberar todas las URLs de objetos
+    images.forEach(img => {
+      URL.revokeObjectURL(img.url);
+    });
+    
+    set({ images: [] });
   },
 }));
