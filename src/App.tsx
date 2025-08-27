@@ -4,15 +4,9 @@ import {
   MiniMap,
   Controls,
   Background,
-  useNodesState,
-  useEdgesState,
-  addEdge,
-  type Connection,
-  type Edge,
   BackgroundVariant,
   ReactFlowProvider,
   type ReactFlowInstance,
-  type Node,
   type OnInit,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -20,34 +14,26 @@ import '@xyflow/react/dist/style.css';
 import Toolbar from './components/Toolbar';
 import Sidebar from './components/Sidebar';
 import './App.css';
-import './components/CustomNodes.css';
+import { useStore, type NodeStore } from './stores/mainStore';
+import { shallow } from 'zustand/shallow';
+import { nodeTypes } from './components/nodeTypes';
 
-const initialNodes: Node[] = [
-  {
-    id: '1',
-    type: 'input',
-    data: { label: 'Input Image' },
-    position: { x: 250, y: 25 },
-  },
-];
-
-const initialEdges: Edge[] = [];
-
-let id = 2;
-const getId = () => `${id++}`;
+const selector = (state: NodeStore) => 
+  ({
+    nodes: state.nodes,
+    edges: state.edges,
+    onNodesChange: state.onNodesChange,
+    onEdgesChange: state.onEdgesChange,
+    addEdge: state.addEdge,
+    createNode: state.createNode,
+  });
 
 function FlowComponent() {
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+  const { nodes, edges, onNodesChange, onEdgesChange, addEdge, createNode } = useStore(selector, shallow);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sidebarWidth, setSidebarWidth] = useState(350);
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null);
-
-  const onConnect = useCallback(
-    (params: Connection) => setEdges((eds) => addEdge(params, eds)),
-    [setEdges],
-  );
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
@@ -72,24 +58,9 @@ function FlowComponent() {
         y: event.clientY - reactFlowBounds.top,
       });
 
-      const newNode: Node = {
-        id: getId(),
-        type: 'default',
-        position,
-        data: { 
-          label: nodeId.charAt(0).toUpperCase() + nodeId.slice(1) + ' Node',
-        },
-        style: {
-          border: '2px solid #3b82f6',
-          borderRadius: '8px',
-          padding: '10px',
-          background: 'white',
-        },
-      };
-
-      setNodes((nds) => nds.concat(newNode));
+      createNode(nodeId, position.x, position.y);
     },
-    [reactFlowInstance, setNodes]
+    [createNode, reactFlowInstance]
   );
 
   const onInit: OnInit = useCallback((rfInstance) => {
@@ -110,10 +81,11 @@ function FlowComponent() {
               edges={edges}
               onNodesChange={onNodesChange}
               onEdgesChange={onEdgesChange}
-              onConnect={onConnect}
+              onConnect={addEdge}
               onInit={onInit}
               onDrop={onDrop}
               onDragOver={onDragOver}
+              nodeTypes={nodeTypes}
               fitView
             >
               <Controls />

@@ -1,20 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './Toolbar.css';
+import { NODE_TYPES } from '../const/nodeConsts';
 
 interface ToolbarProps {
   onToggleSidebar: () => void;
 }
 
-const nodeTypes = [
-  { id: 'blur', label: 'Blur', category: 'Filter' },
-  { id: 'sharpen', label: 'Sharpen', category: 'Filter' },
-  { id: 'brightness', label: 'Brightness', category: 'Adjustment' },
-  { id: 'contrast', label: 'Contrast', category: 'Adjustment' },
-  { id: 'resize', label: 'Resize', category: 'Transform' },
-  { id: 'crop', label: 'Crop', category: 'Transform' },
-  { id: 'rotate', label: 'Rotate', category: 'Transform' },
-  { id: 'output', label: 'Output', category: 'Output' },
-];
+const nodeTypes = Object.values(NODE_TYPES);
 
 const Toolbar: React.FC<ToolbarProps> = ({ onToggleSidebar }) => {
   const [searchTerm, setSearchTerm] = useState('');

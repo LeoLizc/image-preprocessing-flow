@@ -1,15 +1,9 @@
-import { 
-  FilterNode, 
-  AdjustmentNode, 
-  TransformNode, 
-  InputNode, 
-  OutputNode 
+import {
+  InputNode,
+  GaussianBlurNode
 } from './CustomNodes';
 
 export const nodeTypes = {
-  filter: FilterNode,
-  adjustment: AdjustmentNode,
-  transform: TransformNode,
-  input: InputNode,
-  output: OutputNode,
+  InputImage: InputNode,
+  GaussianBlur: GaussianBlurNode,
 };
