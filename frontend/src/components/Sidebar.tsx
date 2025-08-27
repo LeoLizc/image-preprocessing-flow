@@ -40,12 +40,12 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, width, onWidthChange
         // Placeholder
         items.push({
           type: 'placeholder' as const,
-          id: `placeholder-${i}`
+          id: `placeholder-a-${i}-${currentPage}`
         });
       }
       items.push({
         type: 'placeholder' as const,
-        id: `placeholder-${i}`
+        id: `placeholder-${i}-${currentPage}`
       });
     }
     
