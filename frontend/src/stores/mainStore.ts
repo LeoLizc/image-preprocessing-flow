@@ -3,11 +3,13 @@ import { NODE_TYPES } from '../const/nodeConsts';
 import { createWithEqualityFn } from 'zustand/traditional';
 import { type ImageFile } from '../types/ImgageFile';
 import { processWorkflow } from '@/services/workflow';
+import type { ProcessedImages } from '@/types/ProcessedImages';
 
 export interface NodeStore {
   nodes: Node[],
   edges: Edge[],
   images: ImageFile[],
+  processedImages: ProcessedImages,
   onNodesChange: OnNodesChange,
   createNode: (type: string, x: number, y: number) => void,
   updateNode: (id: string, data: object) => void,
@@ -16,7 +18,7 @@ export interface NodeStore {
   addImages: (files: File[]) => void,
   removeImage: (id: string) => void,
   clearImages: () => void,
-  processData: () => Promise<void>,
+  getSelectedNode: () => Node | undefined
 }
 
 export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
@@ -30,12 +32,11 @@ export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
   ],
   edges: [],
   images: [],
+  processedImages: {},
 
-  async processData() {
-    const { nodes, edges, images } = get();
-    const response = await processWorkflow(nodes, edges, images);
-
-    console.log(response);
+  getSelectedNode() {
+    const { nodes } = get();
+    return nodes.find((node) => node.selected);
   },
 
   onNodesChange(changes) {
@@ -82,8 +83,15 @@ export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
   },
 
   onEdgesChange(changes) {
+    const newEdges = applyEdgeChanges(changes, get().edges);
+    const { nodes, images } = get();
+
+    processWorkflow(nodes, newEdges, images).then((processedImages) => {
+      set({ processedImages });
+    });
+
     set({
-      edges: applyEdgeChanges(changes, get().edges),
+      edges: newEdges,
     });
   },
 
@@ -97,7 +105,14 @@ export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
       return;
     }
 
-    set({ edges: [edge, ...get().edges] });
+    const newEdges = [edge, ...get().edges];
+    const {nodes, images} = get();
+
+    processWorkflow(nodes, newEdges, images).then((processedImages) => {
+      set({ processedImages });
+    });
+
+    set({ edges: newEdges });
   },
 
   addImages(files) {

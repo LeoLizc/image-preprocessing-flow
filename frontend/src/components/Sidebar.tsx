@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useStore } from '../stores/mainStore';
 import './Sidebar.css';
+import { base64ToBlob } from '@/services/workflow';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -13,9 +14,11 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, width, onWidthChange
   const [isResizing, setIsResizing] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const sidebarRef = useRef<HTMLDivElement>(null);
-  const { images, removeImage } = useStore((state) => ({
+  const { images, removeImage, getSelectedNode, processedImages } = useStore((state) => ({
     images: state.images,
-    removeImage: state.removeImage
+    removeImage: state.removeImage,
+    getSelectedNode: state.getSelectedNode,
+    processedImages: state.processedImages,
   }));
 
   // Determinar cuántas imágenes mostrar basado en el ancho
@@ -27,6 +30,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, width, onWidthChange
   const getDisplayItems = () => {
     const startIndex = currentPage * maxImages;
     const items = [];
+    const selectedNode = getSelectedNode();
     
     for (let i = 0; i < maxImages; i++) {
       const imageIndex = startIndex + i;
@@ -36,18 +40,40 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, width, onWidthChange
           type: 'image' as const,
           data: images[imageIndex]
         });
+        if (
+          selectedNode 
+          && selectedNode.type !== 'InputImage' 
+          && processedImages[selectedNode.id]
+          && processedImages[selectedNode.id][imageIndex]
+        ) {
+          const blobImage = base64ToBlob(processedImages[selectedNode.id][imageIndex]);
+          items.push({
+            type: 'image' as const,
+            data: {
+              id: `processed-${i}-${currentPage}`,
+              url: blobImage ? URL.createObjectURL(blobImage) : '',
+              name: `processed-${images[imageIndex].name}`
+            }
+          });
+        } else {
+          items.push({
+            type: 'placeholder' as const,
+            id: `placeholder-a-${i}-${currentPage}`
+          });
+        }
       } else {
         // Placeholder
         items.push({
           type: 'placeholder' as const,
           id: `placeholder-a-${i}-${currentPage}`
         });
+        items.push({
+          type: 'placeholder' as const,
+          id: `placeholder-${i}-${currentPage}`
+        });
       }
-      items.push({
-        type: 'placeholder' as const,
-        id: `placeholder-${i}-${currentPage}`
-      });
     }
+    // console.log(items)
     
     return items;
   };

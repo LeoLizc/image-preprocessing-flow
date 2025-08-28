@@ -42,5 +42,29 @@ export async function processWorkflow(nodes: Node[], edges: Edge[], images: Imag
     throw new Error(data.error);
   }
 
-  return data as ProcessedImages;
+  return data['processed_images'] as ProcessedImages;
+}
+
+/**
+ * Convierte una imagen en base64 a un objeto Blob.
+ * @param base64Image La cadena de imagen en base64.
+ */
+export function base64ToBlob(base64Image: string): Blob {
+  const binaryString = window.atob(base64Image);
+  const len = binaryString.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: 'image/jpeg' });
+}
+
+/**
+ * Convierte una imagen en base64 a un objeto Blob.
+ * @param base64Image La cadena de imagen en base64.
+ * @returns Un objeto Blob que representa la imagen.
+ */
+export async function base64ToBlobAsync(base64Image: string): Promise<Blob> {
+  const result = await fetch(`data:image/jpeg;base64,${base64Image}`);
+  return await result.blob();
 }
