@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import type { GaussianBlurData } from '../const/nodeDataTypes';
 import type { NODE_TYPES } from '../const/nodeConsts';
@@ -21,11 +21,60 @@ export function GaussianBlurNode({ data, id }: NodeProps<GaussianBlurNode>) {
   const { kernelHeight, kernelWidth, sigma } = data;
   const { updateNode } = useStore((store) => ({ updateNode: store.updateNode }), shallow);
 
-  const handleInputChange = (field: keyof GaussianBlurData, value: number) => {
-    updateNode(id, {
-      ...data,
-      [field]: value,
+  // Estados locales para los inputs
+  const [localValues, setLocalValues] = useState({
+    kernelHeight,
+    kernelWidth,
+    sigma
+  });
+
+  // Debounce timeout ref
+  const [debounceTimer, setDebounceTimer] = useState<number | null>(null);
+
+  // Función para actualizar el nodo con debounce
+  const debouncedUpdate = useCallback((field: keyof GaussianBlurData, value: number) => {
+    // Limpiar el timer anterior si existe
+    if (debounceTimer) {
+      clearTimeout(debounceTimer);
+    }
+
+    // Actualizar el valor local inmediatamente
+    setLocalValues(prev => ({
+      ...prev,
+      [field]: value
+    }));
+
+    // Configurar nuevo timer para actualizar el store
+    const newTimer = setTimeout(() => {
+      updateNode(id, {
+        ...data,
+        [field]: value,
+      });
+    }, 300); // 300ms de debounce
+
+    setDebounceTimer(newTimer);
+  }, [debounceTimer, updateNode, id, data]);
+
+  // Sincronizar valores locales cuando cambien los datos del nodo
+  useEffect(() => {
+    setLocalValues({
+      kernelHeight,
+      kernelWidth,
+      sigma
     });
+  }, [kernelHeight, kernelWidth, sigma]);
+
+  // Limpiar timer al desmontar
+  useEffect(() => {
+    return () => {
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+      }
+    };
+  }, [debounceTimer]);
+
+  const handleInputChange = (field: keyof GaussianBlurData, value: number) => {
+    debouncedUpdate(field, value);
   };
 
   return (
@@ -41,7 +90,7 @@ export function GaussianBlurNode({ data, id }: NodeProps<GaussianBlurNode>) {
         <input
           type="number"
           className={`${styles.input} nodrag`}
-          value={kernelWidth}
+          value={localValues.kernelWidth}
           min="1"
           max="50"
           step="1"
@@ -54,7 +103,7 @@ export function GaussianBlurNode({ data, id }: NodeProps<GaussianBlurNode>) {
         <input
           type="number"
           className={`${styles.input} nodrag`}
-          value={kernelHeight}
+          value={localValues.kernelHeight}
           min="1"
           max="50"
           step="1"
@@ -67,7 +116,7 @@ export function GaussianBlurNode({ data, id }: NodeProps<GaussianBlurNode>) {
         <input
           type="number"
           className={`${styles.input} nodrag`}
-          value={sigma}
+          value={localValues.sigma}
           min="-1"
           max="10"
           step="0.1"

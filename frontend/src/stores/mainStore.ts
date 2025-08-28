@@ -12,7 +12,7 @@ export interface NodeStore {
   processedImages: ProcessedImages,
   onNodesChange: OnNodesChange,
   createNode: (type: string, x: number, y: number) => void,
-  updateNode: (id: string, data: object) => void,
+  updateNode: (id: string, data: Record<string, unknown>) => void,
   onEdgesChange: OnEdgesChange,
   addEdge: OnConnect,
   addImages: (files: File[]) => void,
@@ -73,12 +73,20 @@ export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
   },
 
   updateNode(id, data) {
+    const newNodes = get().nodes.map((node) =>
+      node.id === id
+        ? { ...node, data: data }
+        : node,
+    );
+
+    const { edges, images } = get();
+
+    processWorkflow(newNodes, edges, images).then((processedImages) => {
+      set({ processedImages });
+    });
+
     set({
-      nodes: get().nodes.map((node) =>
-        node.id === id
-          ? { ...node, data: Object.assign(node.data, data) }
-          : node,
-      ),
+      nodes: newNodes,
     });
   },
 
@@ -126,6 +134,12 @@ export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
 
     // Combinar con imágenes existentes, pero mantener el límite de 3
     const combinedImages = [...currentImages, ...newImages].slice(0, 3);
+
+    const { nodes, edges } = get();
+
+    processWorkflow(nodes, edges, combinedImages).then((processedImages) => {
+      set({ processedImages });
+    });
     
     set({ images: combinedImages });
   },
