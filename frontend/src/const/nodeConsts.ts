@@ -19,7 +19,7 @@ export const NODE_TYPES: NodeTypeType = {
     defaultData: {
       kernelWidth: 5,
       kernelHeight: 5,
-      sigma: -1,
+      sigma: 0,
     } as GaussianBlurData,
   },
   // Sharpen:{

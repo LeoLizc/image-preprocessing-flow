@@ -1,13 +1,8 @@
 import { applyNodeChanges, applyEdgeChanges, type Node, type Edge, type OnNodesChange, type OnConnect, type OnEdgesChange } from '@xyflow/react';
 import { NODE_TYPES } from '../const/nodeConsts';
 import { createWithEqualityFn } from 'zustand/traditional';
-
-export interface ImageFile {
-  id: string;
-  file: File;
-  name: string;
-  url: string;
-}
+import { type ImageFile } from '../types/ImgageFile';
+import { processWorkflow } from '@/services/workflow';
 
 export interface NodeStore {
   nodes: Node[],
@@ -21,6 +16,7 @@ export interface NodeStore {
   addImages: (files: File[]) => void,
   removeImage: (id: string) => void,
   clearImages: () => void,
+  processData: () => Promise<void>,
 }
 
 export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
@@ -34,6 +30,13 @@ export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
   ],
   edges: [],
   images: [],
+
+  async processData() {
+    const { nodes, edges, images } = get();
+    const response = await processWorkflow(nodes, edges, images);
+
+    console.log(response);
+  },
 
   onNodesChange(changes) {
     set({
@@ -87,6 +90,12 @@ export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
   addEdge(data) {
     const id = crypto.randomUUID();
     const edge = { id, ...data };
+
+    const existingEdge = get().edges.find((existingEdge) => existingEdge.target === data.target && existingEdge.targetHandle === data.targetHandle);
+    if (existingEdge) {
+      // Si ya existe una conexión, no agregar una nueva
+      return;
+    }
 
     set({ edges: [edge, ...get().edges] });
   },

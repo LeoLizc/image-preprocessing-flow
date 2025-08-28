@@ -1,0 +1,47 @@
+annotated-types @ file:///work/perseverance-python-buildout/croot/annotated-types_1728386958747/work
+anyio @ file:///croot/anyio_1745334642479/work
+certifi==2025.8.3
+click==8.2.1
+dnspython==2.7.0
+email-validator==2.3.0
+fastapi @ file:///io/buildout/croot/fastapi_1735845387481/work
+fastapi-cli==0.0.8
+fastapi-cloud-cli==0.1.5
+h11==0.16.0
+httpcore==1.0.9
+httptools==0.6.4
+httpx==0.28.1
+idna @ file:///work/perseverance-python-buildout/croot/idna_1728385935861/work
+Jinja2==3.1.6
+markdown-it-py==4.0.0
+MarkupSafe==3.0.2
+mdurl==0.1.2
+mkl-service==2.4.0
+mkl_fft @ file:///io/mkl313/mkl_fft_1730824109137/work
+mkl_random @ file:///io/mkl313/mkl_random_1730823916628/work
+numpy @ file:///croot/numpy_and_numpy_base_1750883793662/work/dist/numpy-2.3.1-cp313-cp313-linux_x86_64.whl#sha256=66357cf457507777f5612df50f8524801e3d45e5f2c67feb1c9a7dbb1df9e8a8
+opencv-python==4.10.0
+opencv-python-headless==4.10.0
+pydantic @ file:///croot/pydantic_1750768261732/work
+pydantic_core @ file:///croot/pydantic-core_1750754736071/work
+Pygments==2.19.2
+python-dotenv==1.1.1
+python-multipart==0.0.20
+PyYAML==6.0.2
+rich==14.1.0
+rich-toolkit==0.15.0
+rignore==0.6.4
+sentry-sdk==2.35.1
+setuptools==72.1.0
+shellingham==1.5.4
+sniffio @ file:///work/perseverance-python-buildout/croot/sniffio_1728386342155/work
+starlette @ file:///io/perseverance-python-buildout/croot/starlette-recipe_1731704598518/work
+typer==0.16.1
+typing-inspection @ file:///croot/typing-inspection_1746023470701/work
+typing_extensions @ file:///croot/typing_extensions_1756280817316/work
+urllib3==2.5.0
+uvicorn==0.35.0
+uvloop==0.21.0
+watchfiles==1.1.0
+websockets==15.0.1
+wheel==0.45.1

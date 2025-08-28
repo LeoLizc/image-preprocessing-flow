@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './Toolbar.css';
 import { NODE_TYPES } from '../const/nodeConsts';
+import { useStore } from '@/stores/mainStore';
+import { shallow } from 'zustand/shallow';
 
 interface ToolbarProps {
   onToggleSidebar: () => void;
@@ -12,6 +14,10 @@ const Toolbar: React.FC<ToolbarProps> = ({ onToggleSidebar }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [showNodeMenu, setShowNodeMenu] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+
+  const { processData } = useStore((store) => ({
+    processData: store.processData,
+  }), shallow);
 
   const filteredNodes = nodeTypes.filter(node =>
     node.label.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -85,6 +91,16 @@ const Toolbar: React.FC<ToolbarProps> = ({ onToggleSidebar }) => {
       </div>
 
       <div className="toolbar-right">
+        <button
+          className="toolbar-button"
+          onClick={processData}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <circle cx="12" cy="12" r="10"/>
+          </svg>
+          Process
+        </button>
+
         <button className="toolbar-button" onClick={onToggleSidebar}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
