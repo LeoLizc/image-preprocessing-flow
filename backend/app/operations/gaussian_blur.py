@@ -27,10 +27,13 @@ def gaussian_blur(image: NDArray[np.uint8], kernelHeight: int = 5, kernelWidth: 
     blurred_image = cv2.GaussianBlur(image, (kernelWidth, kernelHeight), sigma)
     return {DEFAULT_SOURCE_HANDLE: blurred_image}
 
+def representation(kernelHeight: int, kernelWidth: int, sigma: float) -> str:
+    return f"img = cv2.GaussianBlur(img, ({kernelWidth}, {kernelHeight}), {sigma})"
+
 # Crear la instancia de BaseOperation para Gaussian Blur
 gaussian_blur_operation = BaseOperation(
     id="GaussianBlur",
     function=gaussian_blur,
-    representation="img = cv2.GaussianBlur(img, (ksize, ksize), 0)"
+    representation=representation
 )
 

@@ -6,4 +6,4 @@ import numpy as np
 class BaseOperation(BaseModel):
     id: str
     function: Callable[..., Dict[str, NDArray[np.uint8]]]
-    representation: str
+    representation: Callable[..., str]
