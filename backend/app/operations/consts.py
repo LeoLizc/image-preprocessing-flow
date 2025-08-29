@@ -1,0 +1,3 @@
+
+DEFAULT_SOURCE_HANDLE = "default"
+DEFAULT_TARGET_HANDLE = "image"

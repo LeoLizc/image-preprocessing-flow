@@ -1,9 +1,11 @@
 import cv2
 from numpy.typing import NDArray
+from typing import Dict
 import numpy as np
 from .base_operation import BaseOperation
+from .consts import DEFAULT_SOURCE_HANDLE
 
-def gaussian_blur(image: NDArray[np.uint8], kernelHeight: int = 5, kernelWidth: int = 5, sigma: float = 0) -> NDArray[np.uint8]:
+def gaussian_blur(image: NDArray[np.uint8], kernelHeight: int = 5, kernelWidth: int = 5, sigma: float = 0) -> Dict[str, NDArray[np.uint8]]:
     """Apply Gaussian Blur to the input image.
     
     Args:
@@ -23,7 +25,7 @@ def gaussian_blur(image: NDArray[np.uint8], kernelHeight: int = 5, kernelWidth: 
         raise ValueError("Sigma must be a non-negative float.")
 
     blurred_image = cv2.GaussianBlur(image, (kernelWidth, kernelHeight), sigma)
-    return blurred_image
+    return {DEFAULT_SOURCE_HANDLE: blurred_image}
 
 # Crear la instancia de BaseOperation para Gaussian Blur
 gaussian_blur_operation = BaseOperation(

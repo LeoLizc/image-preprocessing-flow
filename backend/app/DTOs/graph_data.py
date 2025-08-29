@@ -17,6 +17,8 @@ class Edge(BaseModel):
     type: Union[str, None] = None
     target: str
     source: str
+    sourceHandle: Union[str, None] = None
+    targetHandle: Union[str, None] = None
     data: Optional[Dict[str, Any]] = None
 
 class GraphData(BaseModel):
