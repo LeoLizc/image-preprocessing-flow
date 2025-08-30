@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from .DTOs.graph_data import GraphData
 from typing import List
-from .apply_operations import apply_operations
+from .apply_operations import apply_operations, reverse_apply_operations
 import numpy as np
 import base64
 import cv2
@@ -46,7 +46,7 @@ def upload_graph(data: GraphData):
             
             decoded_images.append(img_np.astype(np.uint8))
 
-            processed_images = apply_operations(data.nodes, data.edges, decoded_images)
+            processed_images = reverse_apply_operations(data.nodes, data.edges, decoded_images)
 
             if not processed_images:
                 return {"error": "No processed images returned."}

@@ -54,7 +54,7 @@ def apply_operations(nodes: List[Node], edges: List[Edge], images: List[NDArray[
         node = node_map[node_id]
         
         # Si es un nodo de operación, aplicar la operación
-        if node.type != "input" and source_edges is not None:
+        if node.type != "InputImage" and source_edges is not None:
             operation_id = node.type
             if operation_id and operation_id in OPERATIONS:
                 operation = OPERATIONS[operation_id]
@@ -90,3 +90,75 @@ def apply_operations(nodes: List[Node], edges: List[Edge], images: List[NDArray[
     
     return processed_images
 
+def reverse_apply_operations(nodes: List[Node], edges: List[Edge], images: List[NDArray[np.uint8]]) -> Dict[str, List[Dict[str, str]]]:
+    # Las operaciones se aplican desde los nodos hoja hacia atrás
+    processed_images: Dict[str, List[Dict[str, NDArray[np.uint8]]]] = {}
+
+    # Crear mapas para facilitar el acceso
+    node_map = {node.id: node for node in nodes}
+    edges_from_node: Dict[str, Dict[str, List[Edge]]] = {}
+    edges_to_node: Dict[str, Dict[str, List[Edge]]] = {}
+    
+    for edge in edges:
+        if edge.sourceHandle is None:
+            edge.sourceHandle = DEFAULT_SOURCE_HANDLE
+        if edge.targetHandle is None:
+            edge.targetHandle = DEFAULT_TARGET_HANDLE
+
+        if edge.source not in edges_from_node:
+            edges_from_node[edge.source] = {}
+        if edge.target not in edges_from_node[edge.source]:
+            edges_from_node[edge.source][edge.target] = []
+        edges_from_node[edge.source][edge.target].append(edge)
+
+        if edge.target not in edges_to_node:
+            edges_to_node[edge.target] = {}
+        if edge.source not in edges_to_node[edge.target]:
+            edges_to_node[edge.target][edge.source] = []
+        edges_to_node[edge.target][edge.source].append(edge)
+
+    leaf_nodes = [node.id for node in nodes if node.id not in edges_from_node]
+
+    # Implementar la lógica para aplicar las operaciones en orden inverso
+    def process_node(node_id: str) -> List[Dict[str, NDArray[np.uint8]]]:
+
+        if node_id in processed_images:
+            return processed_images[node_id]
+
+        node = node_map[node_id]
+
+        result_images: List[Dict[str, NDArray[np.uint8]]] = []
+        if node.type != "InputImage":
+            # Aplicar la operación inversa
+            operation = OPERATIONS.get(node.type)
+            if operation:
+                incoming_edges = edges_to_node.get(node.id, {})
+                for i in range(len(images)):
+                    params = {**node.data}
+                    for source_id, edges in incoming_edges.items():
+                        source_images = process_node(source_id)
+                        if not source_images:
+                            return []
+                        img = source_images[i % len(source_images)]
+                        for edge in edges:
+                            source_handle = edge.sourceHandle if edge.sourceHandle is not None else DEFAULT_SOURCE_HANDLE
+                            target_handle = edge.targetHandle if edge.targetHandle is not None else DEFAULT_TARGET_HANDLE
+                            params[target_handle] = img[source_handle]
+
+                    processed_img = operation.function(**params)
+                    result_images.append(processed_img)
+
+        else:
+            result_images = [{DEFAULT_SOURCE_HANDLE: img} for img in images]
+
+        processed_images[node_id] = result_images
+        return result_images
+
+    # Comenzar el procesamiento desde los nodos hoja
+    for leaf in leaf_nodes:
+        process_node(leaf)
+
+    return {
+        node_id: [{key: encode_image_to_base64(img[key]) for key in img} for img in imgs]
+        for node_id, imgs in processed_images.items()
+    }
