@@ -2,6 +2,7 @@ import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useStore } from '../stores/mainStore';
 import './Sidebar.css';
 import { base64ToBlob } from '@/services/workflow';
+import { DEFAULT_SOURCE_HANDLE } from '@/const/defaultHandleNames';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -46,7 +47,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, width, onWidthChange
           && processedImages[selectedNode.id]
           && processedImages[selectedNode.id][imageIndex]
         ) {
-          const blobImage = base64ToBlob(processedImages[selectedNode.id][imageIndex]);
+          const blobImage = base64ToBlob(processedImages[selectedNode.id][imageIndex][DEFAULT_SOURCE_HANDLE]);
           items.push({
             type: 'image' as const,
             data: {
