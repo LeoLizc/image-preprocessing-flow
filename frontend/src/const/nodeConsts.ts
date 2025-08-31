@@ -1,4 +1,4 @@
-import type { GaussianBlurData } from './nodeDataTypes';
+import { TargetSpaces, type GaussianBlurData } from './nodeDataTypes';
 
 export const DEFAULT_VALUE = 'default' as const;
 
@@ -21,6 +21,14 @@ export const NODE_TYPES: NodeTypeType = {
       kernelHeight: 5,
       sigma: 0,
     } as GaussianBlurData,
+  },
+  ChangeSpace:{
+    id: 'ChangeSpace',
+    label: 'Change Color Space',
+    category: 'Color',
+    defaultData: {
+      targetColorSpace: TargetSpaces.RGB2GRAY,
+    },
   },
   // Sharpen:{
   //   id: 'Sharpen',

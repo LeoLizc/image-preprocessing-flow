@@ -6,7 +6,9 @@
   min-width: 200px;
   font-family: inherit;
 }
-
+.changeSpaceNode {
+  padding: 10px;
+}
 .header {
   display: flex;
   align-items: center;

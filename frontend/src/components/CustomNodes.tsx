@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
-import type { GaussianBlurData } from '../const/nodeDataTypes';
+import type { GaussianBlurData, ChangeSpaceData } from '../const/nodeDataTypes';
+import { TargetSpaces } from '../const/nodeDataTypes';
 import type { NODE_TYPES } from '../const/nodeConsts';
 import { useStore } from '../stores/mainStore';
 import { shallow } from 'zustand/shallow';
@@ -122,6 +123,91 @@ export function GaussianBlurNode({ data, id }: NodeProps<GaussianBlurNode>) {
           step="0.1"
           onChange={(e) => handleInputChange('sigma', parseFloat(e.target.value) || -1)}
         />
+      </div>
+
+      <Handle type="source" position={Position.Right} />
+    </div>
+  );
+};
+
+export type ChangeSpaceNode = Node<ChangeSpaceData, typeof NODE_TYPES.ChangeSpace.id>;
+export function ChangeSpaceNode({ data, id }: NodeProps<ChangeSpaceNode>) {
+  const { targetColorSpace } = data;
+  const { updateNode } = useStore((store) => ({ updateNode: store.updateNode }), shallow);
+
+  // Estados locales para los inputs
+  const [localValues, setLocalValues] = useState({
+    targetColorSpace
+  });
+
+  // Debounce timeout ref
+  const [debounceTimer, setDebounceTimer] = useState<number | null>(null);
+
+  // Función para actualizar el nodo con debounce
+  const debouncedUpdate = useCallback((field: keyof ChangeSpaceData, value: TargetSpaces) => {
+    // Limpiar el timer anterior si existe
+    if (debounceTimer) {
+      clearTimeout(debounceTimer);
+    }
+
+    // Actualizar el valor local inmediatamente
+    setLocalValues(prev => ({
+      ...prev,
+      [field]: value
+    }));
+
+    // Configurar nuevo timer para actualizar el store
+    const newTimer = setTimeout(() => {
+      updateNode(id, {
+        ...data,
+        [field]: value,
+      });
+    }, 300); // 300ms de debounce
+
+    setDebounceTimer(newTimer);
+  }, [debounceTimer, updateNode, id, data]);
+
+  // Sincronizar valores locales cuando cambien los datos del nodo
+  useEffect(() => {
+    setLocalValues({
+      targetColorSpace
+    });
+  }, [targetColorSpace]);
+
+  // Limpiar timer al desmontar
+  useEffect(() => {
+    return () => {
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+      }
+    };
+  }, [debounceTimer]);
+
+  const handleInputChange = (field: keyof ChangeSpaceData, value: TargetSpaces) => {
+    debouncedUpdate(field, value);
+  };
+
+  return (
+    <div className={styles.changeSpaceNode}>
+      <Handle type="target" position={Position.Left} />
+
+      <div className={styles.header}>
+        <h2>Change Color Space</h2>
+      </div>
+
+      <div className={styles.formGroup}>
+        <label className={styles.label}>Target Color Space</label>
+        <select
+          className={`${styles.input} nodrag`}
+          value={localValues.targetColorSpace}
+          onChange={(e) => handleInputChange('targetColorSpace', e.target.value as TargetSpaces)}
+        >
+          {Object.values(TargetSpaces).map((space) => (
+            <option key={space} value={space}>
+              {space.toUpperCase()}
+            </option>
+          ))}
+        </select>
       </div>
 
       <Handle type="source" position={Position.Right} />

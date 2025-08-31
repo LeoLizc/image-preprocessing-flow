@@ -1,4 +1,4 @@
-import { applyNodeChanges, applyEdgeChanges, type Node, type Edge, type OnNodesChange, type OnConnect, type OnEdgesChange } from '@xyflow/react';
+import { applyNodeChanges, applyEdgeChanges, type Node, type Edge, type OnNodesChange, type OnConnect, type OnEdgesChange, type OnSelectionChangeFunc, } from '@xyflow/react';
 import { NODE_TYPES } from '../const/nodeConsts';
 import { createWithEqualityFn } from 'zustand/traditional';
 import { type ImageFile } from '../types/ImgageFile';
@@ -9,6 +9,8 @@ export interface NodeStore {
   nodes: Node[],
   edges: Edge[],
   images: ImageFile[],
+  selectedNode: Node | undefined,
+  onSelectionChange: OnSelectionChangeFunc,
   processedImages: ProcessedImages,
   onNodesChange: OnNodesChange,
   createNode: (type: string, x: number, y: number) => void,
@@ -18,7 +20,6 @@ export interface NodeStore {
   addImages: (files: File[]) => void,
   removeImage: (id: string) => void,
   clearImages: () => void,
-  getSelectedNode: () => Node | undefined
 }
 
 export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
@@ -33,10 +34,11 @@ export const useStore = createWithEqualityFn<NodeStore>((set, get) => ({
   edges: [],
   images: [],
   processedImages: {},
+  selectedNode: undefined,
 
-  getSelectedNode() {
-    const { nodes } = get();
-    return nodes.find((node) => node.selected);
+  onSelectionChange({nodes}) {
+    const selectedNode = nodes[0];
+    set({ selectedNode });
   },
 
   onNodesChange(changes) {

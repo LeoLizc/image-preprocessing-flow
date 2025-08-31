@@ -26,10 +26,11 @@ const selector = (state: NodeStore) =>
     onEdgesChange: state.onEdgesChange,
     addEdge: state.addEdge,
     createNode: state.createNode,
+    onSelect: state.onSelectionChange,
   });
 
 function FlowComponent() {
-  const { nodes, edges, onNodesChange, onEdgesChange, addEdge, createNode } = useStore(selector, shallow);
+  const { nodes, edges, onNodesChange, onEdgesChange, addEdge, createNode, onSelect } = useStore(selector, shallow);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sidebarWidth, setSidebarWidth] = useState(350);
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
@@ -86,6 +87,7 @@ function FlowComponent() {
               onDrop={onDrop}
               onDragOver={onDragOver}
               nodeTypes={nodeTypes}
+              onSelectionChange={onSelect}
               fitView
             >
               <Controls />

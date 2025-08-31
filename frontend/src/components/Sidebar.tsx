@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { useStore } from '../stores/mainStore';
 import './Sidebar.css';
 import { base64ToBlob } from '@/services/workflow';
@@ -15,10 +15,10 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, width, onWidthChange
   const [isResizing, setIsResizing] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const sidebarRef = useRef<HTMLDivElement>(null);
-  const { images, removeImage, getSelectedNode, processedImages } = useStore((state) => ({
+  const { images, removeImage, selectedNode, processedImages } = useStore((state) => ({
     images: state.images,
     removeImage: state.removeImage,
-    getSelectedNode: state.getSelectedNode,
+    selectedNode: state.selectedNode,
     processedImages: state.processedImages,
   }));
 
@@ -28,10 +28,9 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, width, onWidthChange
   const totalPages = Math.ceil(Math.max(images.length, maxImages) / maxImages);
 
   // Obtener elementos para la página actual
-  const getDisplayItems = () => {
+  const displayItems = useMemo(() => {
     const startIndex = currentPage * maxImages;
     const items = [];
-    const selectedNode = getSelectedNode();
     
     for (let i = 0; i < maxImages; i++) {
       const imageIndex = startIndex + i;
@@ -77,9 +76,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, width, onWidthChange
     // console.log(items)
     
     return items;
-  };
-
-  const displayItems = getDisplayItems();
+  }, [currentPage, maxImages, images, processedImages, selectedNode]);
 
   const handlePrevPage = () => {
     setCurrentPage(prev => Math.max(0, prev - 1));
