@@ -20,10 +20,10 @@ TRANSFORM_OPTIONS = {
     "hls2bgr": cv2.COLOR_HLS2BGR
 }
 
-def change_color_space(image: NDArray, transform_option: str) -> Dict[str, NDArray[np.uint8]]:
-    if transform_option in TRANSFORM_OPTIONS:
-        return {DEFAULT_SOURCE_HANDLE: cv2.cvtColor(image, TRANSFORM_OPTIONS[transform_option])}
-    raise ValueError(f"Unknown transform option: {transform_option}")
+def change_color_space(image: NDArray, targetColorSpace: str) -> Dict[str, NDArray[np.uint8]]:
+    if targetColorSpace in TRANSFORM_OPTIONS:
+        return {DEFAULT_SOURCE_HANDLE: cv2.cvtColor(image, TRANSFORM_OPTIONS[targetColorSpace])}
+    raise ValueError(f"Unknown transform option: {targetColorSpace}")
 
 def representation(transform_option: str) -> str:
     if transform_option in TRANSFORM_OPTIONS:
@@ -31,7 +31,7 @@ def representation(transform_option: str) -> str:
     raise ValueError(f"Unknown transform option: {transform_option}")
 
 change_space_operation = BaseOperation(
-    id="ChangeColorSpace",
+    id="ChangeSpace",
     function=change_color_space,
     representation=representation
 )
